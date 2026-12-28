@@ -17,18 +17,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy Worker
+      - name: Deploy Worker and configure secret
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
-
-      - name: Set Semaphore API key as Worker secret
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: secret put SEMAPHORE_API_KEY --name teddys-cafe-sms
+          secrets: |
+            SEMAPHORE_API_KEY
         env:
           SEMAPHORE_API_KEY: ${{ secrets.SEMAPHORE_API_KEY }}
