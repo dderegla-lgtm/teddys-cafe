@@ -33,8 +33,8 @@ export default {
     try {
       const data = await request.json();
       const customer = String(data.customer || "").trim().slice(0, 80);
-      const customerPhone = String(data.phone || "").trim().slice(0, 20);
-      const fulfillment = ["Pickup", "Delivery"].includes(data.fulfillment) ? data.fulfillment : "Pickup";
+      
+      const fulfillment = ["Pick up at the Counter", "Served to You"].includes(data.fulfillment) ? data.fulfillment : "Pick up at the Counter";
       const payment = ["Cash", "GCash"].includes(data.payment) ? data.payment : "Cash";
       const notes = String(data.notes || "").trim().slice(0, 300);
       const items = Array.isArray(data.items) ? data.items.slice(0, 30) : [];
@@ -47,13 +47,13 @@ export default {
 
       const lines = items.map(item => {
         const name = String(item.name || "Drink").trim().slice(0, 60);
-        const qty = Math.max(1, Math.min(50, Math.floor(Number(item.qty) || 1)));
+        const qty = Math.max(1, Math.min(50, Math.floor(Number(item.quantity ?? item.qty) || 1)));
         return `${qty} x ${name} — FREE`;
       });
       const message = [
         "TEDDY'S CAFE NEW ORDER",
         `Name: ${customer}`,
-        `Customer mobile: ${customerPhone}`,
+        
         `Type: ${fulfillment}`,
         `Payment: ${payment}`,
         ...lines,
