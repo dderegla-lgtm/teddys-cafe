@@ -35,7 +35,6 @@ export default {
       const customer = String(data.customer || "").trim().slice(0, 80);
       
       const fulfillment = ["Pick up at the Counter", "Served to You"].includes(data.fulfillment) ? data.fulfillment : "Pick up at the Counter";
-      const payment = ["Cash", "GCash"].includes(data.payment) ? data.payment : "Cash";
       const notes = String(data.notes || "").trim().slice(0, 300);
       const items = Array.isArray(data.items) ? data.items.slice(0, 30) : [];
 
@@ -55,7 +54,6 @@ export default {
         `Name: ${customer}`,
         
         `Type: ${fulfillment}`,
-        `Payment: ${payment}`,
         ...lines,
         "TOTAL: FREE",
         `Notes: ${notes || "None"}`
