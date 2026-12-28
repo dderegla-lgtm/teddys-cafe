@@ -1,0 +1,7 @@
+name = "teddys-cafe-sms"
+main = "worker.js"
+compatibility_date = "2026-12-29"
+
+[vars]
+ALLOWED_ORIGIN = "https://teddys-cafe.pages.dev"
+CAFE_PHONE = "09173022201"
