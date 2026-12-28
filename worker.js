@@ -38,7 +38,7 @@ export default {
       const notes = String(data.notes || "").trim().slice(0, 300);
       const items = Array.isArray(data.items) ? data.items.slice(0, 30) : [];
 
-      if (!customer || !/^09\d{9}$/.test(customerPhone) || items.length === 0) {
+      if (!customer || items.length === 0) {
         return new Response(JSON.stringify({ error: "Please check customer details and order items." }), {
           status: 400, headers: { ...cors, "Content-Type": "application/json" }
         });
