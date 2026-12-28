@@ -49,9 +49,9 @@ const drinks=[
 {name:"2 Espresso",category:"Hot Coffee",price:0,emoji:"☕☕",desc:"Double espresso"}
 ];
 let cart={},active="All";
-const peso=n=>"₱"+Number(n).toFixed(2);
+const peso=n=>Number(n)===0?"FREE":"₱"+Number(n).toFixed(2);
 function renderCats(){let cats=["All",...new Set(drinks.map(d=>d.category))];document.querySelector("#categories").innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" onclick="active=${JSON.stringify(c)};renderCats();renderMenu()">${c}</button>`).join("")}
-function renderMenu(){document.querySelector("#menu").innerHTML=drinks.filter(d=>active==="All"||d.category===active).map(d=>`<article class="product"><div class="drink">${d.emoji}</div><h3>${d.name}</h3><div class="desc">${d.desc}</div><div class="price">${d.price?peso(d.price):"Price to be set"}</div><button class="add" onclick="add(${JSON.stringify(d.name)})">＋ Add to order</button></article>`).join("")}
+function renderMenu(){document.querySelector("#menu").innerHTML=drinks.filter(d=>active==="All"||d.category===active).map(d=>`<article class="product"><div class="drink">${d.emoji}</div><h3>${d.name}</h3><div class="desc">${d.desc}</div><div class="price">${peso(d.price)}</div><button class="add" onclick="add(${JSON.stringify(d.name)})">＋ Add to order</button></article>`).join("")}
 function add(name){cart[name]=(cart[name]||0)+1;renderCart()}
 function change(name,delta){cart[name]+=delta;if(cart[name]<=0)delete cart[name];renderCart()}
 function renderCart(){let names=Object.keys(cart),count=names.reduce((s,n)=>s+cart[n],0),sum=names.reduce((s,n)=>s+cart[n]*drinks.find(d=>d.name===n).price,0);document.querySelector("#count").textContent=count;document.querySelector("#total").textContent=peso(sum);document.querySelector("#cartitems").innerHTML=names.length?names.map(n=>`<div class="cartline"><span>${n}</span><span class="qty"><button type="button" onclick="change(${JSON.stringify(n)},-1)">−</button>${cart[n]}<button type="button" onclick="change(${JSON.stringify(n)},1)">＋</button></span><b>${peso(cart[n]*drinks.find(d=>d.name===n).price)}</b></div>`).join(""):'<p class="note">Your cart is empty. Add a drink to get started.</p>'}
