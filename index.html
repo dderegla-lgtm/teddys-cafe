@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teddy's Cafe — Order Online</title>
+<style>
+:root{--cream:#f7f0e5;--paper:#fffaf2;--brown:#4a2b20;--coffee:#7b4c32;--tan:#d8b894;--green:#324c3c;--red:#a33b2e}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Georgia,'Times New Roman',serif}
+header{background:var(--paper);border-bottom:1px solid #e4d4c1;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:50%;background:var(--brown);color:#f8e7c9;display:grid;place-items:center;font-size:25px;border:2px solid var(--tan)}.brandname{font-weight:bold;font-size:21px}.brandname small{display:block;font:10px system-ui;letter-spacing:2px;color:var(--coffee)}
+button{cursor:pointer;font:inherit}.cartbadge{background:var(--brown);color:white;border:0;border-radius:20px;padding:10px 13px;font:600 13px system-ui}
+.wrap{max-width:1050px;margin:auto;padding:18px}.hero{background:var(--brown);color:var(--cream);padding:26px 22px;border-radius:20px;margin:12px 0 22px}.hero .eyebrow{font:11px system-ui;letter-spacing:3px;color:var(--tan)}.hero h1{font-size:clamp(29px,6vw,46px);margin:9px 0}.hero p{margin:0;color:#e7d6c2;font:14px/1.6 system-ui}.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}.cat{white-space:nowrap;border:1px solid #d4bda4;background:transparent;border-radius:22px;padding:9px 14px;color:var(--brown);font:13px system-ui}.cat.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.product{background:var(--paper);border:1px solid #e7d7c5;border-radius:15px;padding:14px;display:flex;flex-direction:column;min-height:190px;box-shadow:0 3px 10px #58351a0a}.drink{height:75px;display:grid;place-items:center;font-size:48px}.product h3{font-size:16px;margin:8px 0 5px}.product .desc{font:11px system-ui;color:#8a705d;flex:1}.price{font:700 15px system-ui;color:var(--coffee);margin:10px 0}.add{background:var(--green);color:white;border:0;border-radius:9px;padding:10px;font:600 13px system-ui}
+section.cart{margin:25px 0;background:var(--paper);border:1px solid #e3d2bf;border-radius:16px;padding:18px}section.cart h2{margin:0 0 12px}.cartline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e8daca;font:13px system-ui}.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;border-radius:5px;background:#e8daca;color:var(--brown);padding:4px 8px}.total{display:flex;justify-content:space-between;font:700 20px system-ui;padding:15px 0;color:var(--green)}
+form .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font:12px system-ui;color:#7c6553;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #d9c4ad;background:#fffdf8;color:var(--brown);border-radius:9px;padding:11px;font:14px system-ui}textarea{resize:vertical}.submit{width:100%;border:0;border-radius:11px;padding:14px;background:var(--red);color:white;font:700 14px system-ui;margin-top:14px}.note{font:11px/1.5 system-ui;color:#8a705d;margin-top:10px}.footer{text-align:center;padding:24px;color:#9b806a;font:11px system-ui;letter-spacing:1px}
+@media(max-width:520px){.wrap{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:22px 17px}form .fields{grid-template-columns:1fr}.brandname{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">☕</div><div class="brandname">Teddy's Cafe<small>COFFEE • COMFORT • GOOD DAYS</small></div></div><button class="cartbadge" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">🛍 Cart <span id="count">0</span></button></header>
+<div class="wrap">
+<div class="hero"><div class="eyebrow">WELCOME TO TEDDY'S</div><h1>Your coffee moment,<br>made just right.</h1><p>Choose your favorite drink, place your order, and let us prepare a little comfort in a cup.</p></div>
+<div class="categories" id="categories"></div><div class="grid" id="menu"></div>
+<section class="cart" id="cart"><h2>Your Order</h2><div id="cartitems"><p class="note">Your cart is empty. Add a drink to get started.</p></div><div class="total"><span>Total</span><span id="total">₱0.00</span></div>
+<form id="checkout"><h2>Order Details</h2><div class="fields"><div><label for="customer">Your name *</label><input id="customer" required placeholder="Name"></div><div><label for="phone">Mobile number *</label><input id="phone" required type="tel" placeholder="09XXXXXXXXX"></div></div>
+<div class="fields"><div><label for="fulfillment">Order type</label><select id="fulfillment"><option>Pickup</option><option>Delivery</option></select></div><div><label for="payment">Payment method</label><select id="payment"><option>Cash</option><option>GCash</option></select></div></div>
+<label for="notes">Special instructions</label><textarea id="notes" rows="2" placeholder="Sugar level, extra notes, etc."></textarea>
+<button class="submit" type="submit">Place Order via SMS</button><p class="note">This opens your phone's SMS app with the order details ready. Set the cafe's mobile number in the script below. Automatic SMS notification requires an SMS provider and secure backend.</p></form>
+</section><div class="footer">TEDDY'S CAFE • BREWED WITH A LITTLE EXTRA LOVE</div>
+</div>
+<script>
+// EDIT THESE SETTINGS:
+const CAFE_SMS_NUMBER = "09XXXXXXXXX"; // Replace with cafe's mobile number
+const drinks=[
+{name:"Mocha",category:"Hot Coffee",price:0,emoji:"☕",desc:"Espresso with chocolate and milk"},
+{name:"Dark Choco",category:"Chocolate",price:0,emoji:"🍫",desc:"Rich and comforting dark chocolate"},
+{name:"Coffee Latte",category:"Hot Coffee",price:0,emoji:"🥛",desc:"Espresso softened with steamed milk"},
+{name:"Latte Macchiato",category:"Hot Coffee",price:0,emoji:"☕",desc:"Milk layered with espresso"},
+{name:"Espresso",category:"Hot Coffee",price:0,emoji:"🫘",desc:"A bold, concentrated coffee shot"},
+{name:"Americano",category:"Hot Coffee",price:0,emoji:"☕",desc:"Espresso with hot water"},
+{name:"Cappuccino",category:"Hot Coffee",price:0,emoji:"☁️",desc:"Espresso, milk and airy foam"},
+{name:"Flat White",category:"Hot Coffee",price:0,emoji:"🥣",desc:"Velvety milk with espresso"},
+{name:"Matcha",category:"Tea",price:0,emoji:"🍵",desc:"Smooth matcha green tea"},
+{name:"Ice American",category:"Iced",price:0,emoji:"🧊",desc:"Refreshing iced americano"},
+{name:"ICE Coffee Latte",category:"Iced",price:0,emoji:"🥤",desc:"Chilled coffee with creamy milk"},
+{name:"Milk ch…",category:"Iced",price:0,emoji:"🥛",desc:"Milk-based chilled drink (name to confirm)"},
+{name:"Iced choco",category:"Iced",price:0,emoji:"🍫",desc:"Chocolate over ice"},
+{name:"Iced mocha",category:"Iced",price:0,emoji:"🧋",desc:"Iced coffee with chocolate"},
+{name:"2 Espresso",category:"Hot Coffee",price:0,emoji:"☕☕",desc:"Double espresso"}
+];
+let cart={},active="All";
+const peso=n=>"₱"+Number(n).toFixed(2);
+function renderCats(){let cats=["All",...new Set(drinks.map(d=>d.category))];document.querySelector("#categories").innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" onclick="active=${JSON.stringify(c)};renderCats();renderMenu()">${c}</button>`).join("")}
+function renderMenu(){document.querySelector("#menu").innerHTML=drinks.filter(d=>active==="All"||d.category===active).map(d=>`<article class="product"><div class="drink">${d.emoji}</div><h3>${d.name}</h3><div class="desc">${d.desc}</div><div class="price">${d.price?peso(d.price):"Price to be set"}</div><button class="add" onclick="add(${JSON.stringify(d.name)})">＋ Add to order</button></article>`).join("")}
+function add(name){cart[name]=(cart[name]||0)+1;renderCart()}
+function change(name,delta){cart[name]+=delta;if(cart[name]<=0)delete cart[name];renderCart()}
+function renderCart(){let names=Object.keys(cart),count=names.reduce((s,n)=>s+cart[n],0),sum=names.reduce((s,n)=>s+cart[n]*drinks.find(d=>d.name===n).price,0);document.querySelector("#count").textContent=count;document.querySelector("#total").textContent=peso(sum);document.querySelector("#cartitems").innerHTML=names.length?names.map(n=>`<div class="cartline"><span>${n}</span><span class="qty"><button type="button" onclick="change(${JSON.stringify(n)},-1)">−</button>${cart[n]}<button type="button" onclick="change(${JSON.stringify(n)},1)">＋</button></span><b>${peso(cart[n]*drinks.find(d=>d.name===n).price)}</b></div>`).join(""):'<p class="note">Your cart is empty. Add a drink to get started.</p>'}
+document.querySelector("#checkout").addEventListener("submit",e=>{e.preventDefault();if(!Object.keys(cart).length){alert("Please add a drink first.");return}if(CAFE_SMS_NUMBER==="09XXXXXXXXX"){alert("Cafe mobile number isn't configured yet. Edit CAFE_SMS_NUMBER in this HTML.");return}let customer=document.querySelector("#customer").value.trim(),phone=document.querySelector("#phone").value.trim(),fulfill=document.querySelector("#fulfillment").value,payment=document.querySelector("#payment").value,notes=document.querySelector("#notes").value.trim(),sum=Object.keys(cart).reduce((s,n)=>s+cart[n]*drinks.find(d=>d.name===n).price,0);let lines=Object.keys(cart).map(n=>`${cart[n]} x ${n} — ${peso(cart[n]*drinks.find(d=>d.name===n).price)}`).join("\n");let msg=`TEDDY'S CAFE ORDER\nName: ${customer}\nCustomer mobile: ${phone}\nType: ${fulfill}\nPayment: ${payment}\n${lines}\nTOTAL: ${peso(sum)}\nNotes: ${notes||"None"}`;location.href=`sms:${CAFE_SMS_NUMBER}?body=${encodeURIComponent(msg)}`});
+renderCats();renderMenu();renderCart();
+</script>
+</body></html>
