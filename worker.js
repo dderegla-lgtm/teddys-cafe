@@ -1,8 +1,8 @@
-// Teddy's Cafe order notification Worker
-// Configure secrets/variables in Cloudflare:
-// SEMAPHORE_API_KEY (secret)
-// CAFE_PHONE = "09173022201" (variable)
-// ALLOWED_ORIGIN = your deployed cafe website origin (variable)
+// Teddy's Cafe order notification Worker (Telegram)
+// Cloudflare bindings required:
+// TELEGRAM_BOT_TOKEN (secret)
+// TELEGRAM_CHAT_ID (text variable)
+// ALLOWED_ORIGIN (text variable; website origin)
 
 const corsHeaders = (origin) => ({
   "Access-Control-Allow-Origin": origin,
@@ -21,9 +21,7 @@ export default {
     }
 
     const cors = corsHeaders(origin);
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors });
-    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") {
       return new Response(JSON.stringify({ error: "Method not allowed" }), {
         status: 405, headers: { ...cors, "Content-Type": "application/json" }
@@ -33,51 +31,53 @@ export default {
     try {
       const data = await request.json();
       const customer = String(data.customer || "").trim().slice(0, 80);
-      
-      const fulfillment = ["Pick up at the Counter", "Served to You"].includes(data.fulfillment) ? data.fulfillment : "Pick up at the Counter";
+      const fulfillment = ["Pick up at the Counter", "Served to You"].includes(data.fulfillment)
+        ? data.fulfillment : "Pick up at the Counter";
       const notes = String(data.notes || "").trim().slice(0, 300);
       const items = Array.isArray(data.items) ? data.items.slice(0, 30) : [];
 
-      if (!customer || items.length === 0) {
+      if (!customer || !items.length) {
         return new Response(JSON.stringify({ error: "Please check customer details and order items." }), {
           status: 400, headers: { ...cors, "Content-Type": "application/json" }
+        });
+      }
+      if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+        return new Response(JSON.stringify({ error: "Telegram notification is not configured." }), {
+          status: 500, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
 
       const lines = items.map(item => {
         const name = String(item.name || "Drink").trim().slice(0, 60);
         const qty = Math.max(1, Math.min(50, Math.floor(Number(item.quantity ?? item.qty) || 1)));
-        return `${qty} x ${name} — FREE`;
+        return `• ${qty} × ${name} — FREE`;
       });
       const message = [
-        "TEDDY'S CAFE NEW ORDER",
-        `Name: ${customer}`,
-        
-        `Type: ${fulfillment}`,
+        "☕ TEDDY'S CAFE — NEW ORDER",
+        "",
+        `👤 Customer: ${customer}`,
+        `📍 Order type: ${fulfillment}`,
+        "",
+        "🧾 Items:",
         ...lines,
-        "TOTAL: FREE",
-        `Notes: ${notes || "None"}`
+        "",
+        "💵 TOTAL: FREE",
+        `📝 Notes: ${notes || "None"}`
       ].join("\n");
 
-      const form = new URLSearchParams({
-        apikey: env.SEMAPHORE_API_KEY,
-        number: env.CAFE_PHONE || "09173022201",
-        message
-      });
-
-      const smsResponse = await fetch("https://api.semaphore.co/api/v4/messages", {
+      const telegramResponse = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: form
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: message })
       });
-      const smsResult = await smsResponse.text();
-      if (!smsResponse.ok) {
-        return new Response(JSON.stringify({ error: "Semaphore rejected the SMS request." }), {
+      const telegramResult = await telegramResponse.json().catch(() => ({}));
+      if (!telegramResponse.ok || telegramResult.ok !== true) {
+        return new Response(JSON.stringify({ error: telegramResult.description || "Telegram rejected the notification." }), {
           status: 502, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
 
-      return new Response(JSON.stringify({ ok: true, result: smsResult }), {
+      return new Response(JSON.stringify({ ok: true, notified: "telegram" }), {
         status: 200, headers: { ...cors, "Content-Type": "application/json" }
       });
     } catch {
