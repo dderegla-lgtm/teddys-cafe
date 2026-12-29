@@ -41,8 +41,17 @@ export default {
           status: 400, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
-      if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-        return new Response(JSON.stringify({ error: "Telegram notification is not configured." }), {
+      const missingTelegramBindings = [];
+      if (!env.TELEGRAM_BOT_TOKEN) missingTelegramBindings.push("TELEGRAM_BOT_TOKEN");
+      if (!env.TELEGRAM_CHAT_ID) missingTelegramBindings.push("TELEGRAM_CHAT_ID");
+      if (missingTelegramBindings.length) {
+        // Report binding NAMES only. Never log or return secret values.
+        console.error("Telegram configuration missing:", missingTelegramBindings.join(", "));
+        return new Response(JSON.stringify({
+          ok: false,
+          error: "Telegram configuration is missing: " + missingTelegramBindings.join(", ") + ". Check the Worker bindings/secrets.",
+          missing: missingTelegramBindings
+        }), {
           status: 500, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
