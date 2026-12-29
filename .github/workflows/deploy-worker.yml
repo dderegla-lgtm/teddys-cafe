@@ -23,7 +23,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
-          secrets: |
-            SEMAPHORE_API_KEY
-        env:
-          SEMAPHORE_API_KEY: ${{ secrets.SEMAPHORE_API_KEY }}
