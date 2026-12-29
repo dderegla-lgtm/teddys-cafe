@@ -71,9 +71,9 @@ export default {
         body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: message })
       });
       const telegramResult = await telegramResponse.json().catch(() => ({}));
-      console.log("Telegram API result:", JSON.stringify({ httpStatus: telegramResponse.status, ok: telegramResult.ok, description: telegramResult.description, chatId: telegramResult.result?.chat?.id, messageId: telegramResult.result?.message_id }));
+      console.log("Telegram API result:", JSON.stringify({ httpStatus: telegramResponse.status, ok: telegramResult.ok, errorCode: telegramResult.error_code, description: telegramResult.description, chatId: telegramResult.result?.chat?.id, messageId: telegramResult.result?.message_id }));
       if (!telegramResponse.ok || telegramResult.ok !== true) {
-        return new Response(JSON.stringify({ error: telegramResult.description || "Telegram rejected the notification." }), {
+        return new Response(JSON.stringify({ ok: false, error: telegramResult.description || `Telegram API HTTP ${telegramResponse.status}; response was not successful.`, telegramHttpStatus: telegramResponse.status, telegramErrorCode: telegramResult.error_code || null }), {
           status: 502, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
